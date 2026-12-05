@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "functions": {
+    "api/wallpaper.js": {
+      "maxDuration": 30,
+      "includeFiles": "{assets,lib}/**"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "life-in-bloom-2027",
+  "version": "1.0.0",
+  "description": "Dynamic iOS wallpaper generator: one flower blooms every day of 2027.",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "samples": "node scripts/make-samples.js",
+    "build:background": "node scripts/build-background.js"
+  },
+  "dependencies": { "@resvg/resvg-js": "2.6.2" }
+}
