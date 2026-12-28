@@ -4,11 +4,18 @@
   "description": "Dynamic iOS wallpaper generator: one flower blooms every day of 2027.",
   "private": true,
   "license": "MIT",
-  "engines": { "node": "22.x" },
-  "scripts": {
-    "test": "node --test test/*.test.js",
-    "samples": "node scripts/make-samples.js",
-    "build:background": "node scripts/build-background.js"
+  "engines": {
+    "node": "22.x"
   },
-  "dependencies": { "@resvg/resvg-js": "2.6.2" }
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "samples": "node scripts/make-samples.js",
+    "dev": "node scripts/dev-server.js",
+    "build:background": "node scripts/build-background.js",
+    "build:sprites": "node scripts/build-sprites.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "jpeg-js": "^0.4.4"
+  }
 }

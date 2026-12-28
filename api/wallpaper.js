@@ -1,40 +1,58 @@
 'use strict';
 const { renderWallpaper } = require('../lib/render');
+const { renderCustom } = require('../lib/engine');
+const { parseRequest } = require('../lib/params');
+const { getCalendarState } = require('../lib/dates');
 
-// GET /api/wallpaper            -> today's wallpaper (Asia/Kolkata date)
-// GET /api/wallpaper?date=2027-04-01 -> wallpaper as it looks on that day (for testing)
+// GET /api/wallpaper                                   -> the original iPhone wallpaper (unchanged, for existing Shortcuts)
+// GET /api/wallpaper?platform=windows&width=1920&height=1080&theme=dark&date=2027-04-01
+//   platform: ios | android | windows | macos      (optional; gives sensible default sizes)
+//   width, height: your screen size in pixels      (optional; both or neither)
+//   theme: light | dark                            (default light)
+//   format: auto | png | jpg                       (default auto)
+//   date: YYYY-MM-DD                               (optional, for testing)
+function send(res, status, headers, body) {
+  res.statusCode = status;
+  for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
+  res.end(body);
+}
+const NO_CACHE = {
+  'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', 'CDN-Cache-Control': 'no-store',
+  'Vercel-CDN-Cache-Control': 'no-store', Pragma: 'no-cache', Expires: '0',
+};
+const ymd = (s) => `${s.date.year}-${String(s.date.month).padStart(2, '0')}-${String(s.date.day).padStart(2, '0')}`;
+
 module.exports = (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.statusCode = 405;
-    res.setHeader('Allow', 'GET, HEAD');
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.end('Method not allowed. Use GET.');
-    return;
+    return send(res, 405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' }, 'Method not allowed. Use GET.');
   }
   try {
     const url = new URL(req.url, 'http://localhost');
-    const date = url.searchParams.get('date') || undefined;
-    const { png, state } = renderWallpaper(new Date(), date);
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'image/png');
-    res.setHeader('Content-Length', png.length);
-    res.setHeader('Content-Disposition', 'inline; filename="life-in-bloom-2027.png"');
-    // Never cache: every request must be calculated fresh, in the browser, on Vercel's CDN and in Shortcuts.
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-    res.setHeader('CDN-Cache-Control', 'no-store');
-    res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    res.setHeader('X-Days-Bloomed', String(state.bloomed));
-    res.setHeader('X-Days-Left', String(state.remaining));
-    res.setHeader('X-Percent-Left', String(state.percentRemaining));
-    res.setHeader('X-Calendar-Date', `${state.date.year}-${String(state.date.month).padStart(2, '0')}-${String(state.date.day).padStart(2, '0')}`);
-    res.end(req.method === 'HEAD' ? undefined : png);
+    const p = parseRequest(url.searchParams);
+    const state = getCalendarState(new Date(), p.date); // also validates the date
+    const info = {
+      'X-Days-Bloomed': String(state.bloomed), 'X-Days-Left': String(state.remaining), 'X-Percent-Left': String(state.percentRemaining),
+      'X-Calendar-Date': ymd(state), 'X-Layout-Size': `${p.outWidth}x${p.outHeight}`, 'X-Theme': p.theme,
+    };
+    if (p.scaledDown) info['X-Size-Note'] = `Requested ${p.width}x${p.height}; drawn at ${p.outWidth}x${p.outHeight} (same shape) to save server resources`;
+    if (req.method === 'HEAD') { // cheap: answer without drawing
+      return send(res, 200, { 'Content-Type': p.format === 'jpg' ? 'image/jpeg' : 'image/png', ...NO_CACHE, ...info }, undefined);
+    }
+    let out;
+    if (p.legacy) {
+      const r = renderWallpaper(new Date(), p.date);
+      out = { buffer: r.png, contentType: 'image/png' };
+    } else {
+      out = renderCustom({ now: new Date(), date: p.date, platform: p.platform, outWidth: p.outWidth, outHeight: p.outHeight, theme: p.theme, format: p.format });
+    }
+    const ext = out.contentType === 'image/jpeg' ? 'jpg' : 'png';
+    send(res, 200, {
+      'Content-Type': out.contentType, 'Content-Length': out.buffer.length,
+      'Content-Disposition': `inline; filename="life-in-bloom-2027.${ext}"`, ...NO_CACHE, ...info,
+    }, out.buffer);
   } catch (err) {
-    const bad = err && err.code === 'BAD_DATE';
-    res.statusCode = bad ? 400 : 500;
-    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-store');
-    res.end(bad ? err.message : 'Could not create the wallpaper: ' + (err && err.message));
+    const bad = err && (err.code === 'BAD_DATE' || err.code === 'BAD_PARAM');
+    send(res, bad ? 400 : 500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+      bad ? err.message : 'Could not create the wallpaper: ' + (err && err.message));
   }
 };

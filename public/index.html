@@ -5,17 +5,34 @@
 <style>
   body{margin:0;font-family:Georgia,serif;background:#f6eddd;color:#5f6638;text-align:center;padding:24px}
   h1{font-weight:400;letter-spacing:.2em;font-size:1.2rem}
-  img{max-width:320px;width:100%;border-radius:18px;box-shadow:0 8px 30px rgba(90,70,40,.25)}
-  input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #b9b58f;background:#fffaf0;color:#5f6638}
-  p{max-width:420px;margin:12px auto}
+  img{max-width:min(92vw,520px);max-height:70vh;border-radius:14px;box-shadow:0 8px 30px rgba(90,70,40,.25)}
+  select,input,button{font:inherit;padding:8px 10px;margin:3px;border-radius:8px;border:1px solid #b9b58f;background:#fffaf0;color:#5f6638}
+  input[type=number]{width:5.5em} p{max-width:560px;margin:10px auto}
+  code{background:#fffaf0;padding:2px 6px;border-radius:6px;word-break:break-all}
 </style></head><body>
 <h1>LIFE IN BLOOM · 2027</h1>
-<p>Preview any day of 2027. Leave the date empty to see today's wallpaper.</p>
-<p><input type="date" id="d" min="2026-12-01" max="2028-01-31"> <button id="go">Show</button></p>
-<img id="img" alt="Life in Bloom wallpaper">
-<p>Wallpaper address for Shortcuts: <code>/api/wallpaper</code></p>
+<p>
+  <select id="platform"><option value="ios">iPhone</option><option value="android">Android</option><option value="windows">Windows</option><option value="macos">Mac</option></select>
+  <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+  <input type="date" id="d" min="2026-12-01" max="2028-01-31" title="Leave empty for today">
+</p>
+<p>Screen size (pixels): <input type="number" id="w" min="320" max="7680" placeholder="width"> × <input type="number" id="h" min="320" max="7680" placeholder="height"> <button id="go">Show</button></p>
+<p><img id="img" alt="Life in Bloom wallpaper"></p>
+<p>Address for this picture:<br><code id="addr"></code></p>
 <script>
-  function load(){var v=document.getElementById('d').value;
-    document.getElementById('img').src='/api/wallpaper?'+(v?'date='+v+'&':'')+'t='+Date.now();}
-  document.getElementById('go').addEventListener('click',load);load();
+  var defaults={ios:[1179,2556],android:[1080,2400],windows:[1920,1080],macos:[2560,1600]};
+  var $=function(i){return document.getElementById(i)};
+  $('platform').addEventListener('change',function(){var d=defaults[$('platform').value];$('w').value=d[0];$('h').value=d[1];load();});
+  function load(){
+    var q=['platform='+$('platform').value];
+    if($('w').value&&$('h').value){q.push('width='+$('w').value,'height='+$('h').value);}
+    q.push('theme='+$('theme').value);
+    if($('d').value)q.push('date='+$('d').value);
+    var u='/api/wallpaper?'+q.join('&');
+    $('addr').textContent=location.origin+u;
+    $('img').src=u+'&t='+Date.now();
+  }
+  $('go').addEventListener('click',load);
+  $('theme').addEventListener('change',load);
+  $('w').value=1179;$('h').value=2556;load();
 </script></body></html>
