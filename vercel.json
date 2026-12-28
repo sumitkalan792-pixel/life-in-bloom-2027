@@ -5,6 +5,10 @@
     "api/wallpaper.js": {
       "maxDuration": 30,
       "includeFiles": "{assets,lib}/**"
+    },
+    "api/status.js": {
+      "maxDuration": 10,
+      "includeFiles": "lib/**"
     }
   }
 }
