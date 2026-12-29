@@ -76,7 +76,7 @@ test('typography is correct on every layout', () => {
     for (const t of ['LIFE IN BLOOM', '>2027<', '>25%<', '274 DAYS BLOOMED', '91 DAYS LEFT', 'Golden days, gentle growth.', 'OF THE YEAR LEFT']) assert.ok(svg.includes(t), t);
   }
 });
-test('images are real, the right size, light vs dark differ, and stay under the response limit', () => {
+test('images are real, the right size, and stay under the response limit (light is the product; the internal dark code still works for a future release)', () => {
   const cases = [['png', 1179, 2556, 'ios'], ['png', 1080, 2400, 'android'], ['jpg', 1920, 1080, 'windows'], ['jpg', 2560, 1600, 'macos'], ['jpg', 3840, 2160, 'windows'], ['jpg', 2560, 1080, null], ['jpg', 1536, 2048, null]];
   for (const [format, w, h, platform] of cases) {
     const lum = {};

@@ -15,8 +15,9 @@ test('platform alone gives that platform\'s default size', () => {
   assert.equal(P('platform=Mac').platform, 'macos'); assert.equal(P('platform=WIN11').platform, 'windows'); assert.equal(P('platform=iPhone').platform, 'ios');
 });
 test('width/height/theme/format/date are read', () => {
-  const r = P('platform=windows&width=2560&height=1440&theme=dark&format=jpeg&date=2027-06-01');
-  assert.deepEqual([r.width, r.height, r.theme, r.format, r.date], [2560, 1440, 'dark', 'jpg', '2027-06-01']);
+  const r = P('platform=windows&width=2560&height=1440&theme=light&format=jpeg&date=2027-06-01');
+  assert.deepEqual([r.width, r.height, r.theme, r.format, r.date], [2560, 1440, 'light', 'jpg', '2027-06-01']);
+  assert.equal(P('platform=windows').theme, 'light');
   assert.equal(P('width=1000&height=800').platform, null);
 });
 test('bad input is rejected with a clear message', () => {
@@ -27,7 +28,7 @@ test('bad input is rejected with a clear message', () => {
   fails('width=100&height=1080', /at least/); fails('width=1920&height=100', /at least/);
   fails('width=9000&height=1080', /at most/); fails('width=1920&height=99999', /whole numbers|at most/);
   fails('width=7000&height=800', /shape/); fails('width=400&height=3000', /shape/);
-  fails('theme=pink', /theme/); fails('format=gif', /format/);
+  fails('theme=pink', /light theme/); fails('theme=dark', /Only the light theme/); fails('theme=DARK', /Only the light theme/); fails('format=gif', /format/);
   fails('width=3840&height=2160&format=png', /PNG is only available/);
 });
 test('huge screens are drawn smaller with exactly the same shape', () => {

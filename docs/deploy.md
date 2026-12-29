@@ -6,7 +6,7 @@
 3. Select **everything inside** the unzipped `life-in-bloom` folder (all folders and files) and drag it into the page. Files with the same name are replaced; new folders (`assets/sprites`, `clients`, `docs`, …) are added. Wait until all uploads finish.
 4. Click **Commit changes**.
 5. Vercel notices and redeploys by itself (about a minute). Check **Vercel → your project → Deployments** shows **Ready**.
-6. Test: `https://life-in-bloom-2027.vercel.app/api/wallpaper` (your old iPhone picture, unchanged) and `https://life-in-bloom-2027.vercel.app/api/wallpaper?platform=windows&width=1920&height=1080&theme=dark` (a new landscape dark wallpaper), `…/api/status` (small JSON) and the preview page `https://life-in-bloom-2027.vercel.app/`.
+6. Test: `https://life-in-bloom-2027.vercel.app/api/wallpaper` (your old iPhone picture, unchanged) and `https://life-in-bloom-2027.vercel.app/api/wallpaper?platform=windows&width=1920&height=1080` (a new landscape wallpaper), `…/api/status` (small JSON) and the preview page `https://life-in-bloom-2027.vercel.app/`.
 Hidden files (names starting with a dot such as `.vercelignore`) may be skipped by drag-and-drop. If so: **Add file → Create new file** → name `.vercelignore` → paste the 5 lines `clients`, `docs`, `samples`, `test`, `scripts` (one per line) → Commit. (Without it everything still works; the deployment is just bigger.)
 
 ## B. First-time deployment (new GitHub + Vercel accounts)

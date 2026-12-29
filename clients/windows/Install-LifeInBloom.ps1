@@ -3,8 +3,7 @@
   Double-click Install.bat (it runs this file).
 #>
 param(
-  [string]$BaseUrl = 'https://life-in-bloom-2027.vercel.app',
-  [ValidateSet('auto', 'light', 'dark')][string]$Theme = 'auto'
+  [string]$BaseUrl = 'https://life-in-bloom-2027.vercel.app'
 )
 $ErrorActionPreference = 'Stop'
 $TaskName = 'LifeInBloomWallpaper'
@@ -28,7 +27,7 @@ try {
   New-Item -ItemType Directory -Force -Path $Root | Out-Null
   Copy-Item -Path (Join-Path $Here 'LifeInBloom-Update.ps1') -Destination $Root -Force
   Copy-Item -Path (Join-Path $Here 'Uninstall-LifeInBloom.ps1') -Destination $Root -Force
-  @{ baseUrl = $base; theme = $Theme } | ConvertTo-Json | Set-Content -Path (Join-Path $Root 'config.json') -Encoding UTF8
+  @{ baseUrl = $base } | ConvertTo-Json | Set-Content -Path (Join-Path $Root 'config.json') -Encoding UTF8
 
   # remember the current wallpaper so Uninstall can put it back
   $restorePath = Join-Path $Root 'restore.json'

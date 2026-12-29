@@ -2,7 +2,6 @@ package app.lifeinbloom.wallpaper
 
 import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.util.DisplayMetrics
@@ -37,17 +36,6 @@ object WallpaperUpdater {
         return Pair(minOf(w, h), maxOf(w, h))
     }
 
-    fun resolveTheme(context: Context, prefs: Prefs): String {
-        return when (prefs.theme) {
-            "light" -> "light"
-            "dark" -> "dark"
-            else -> {
-                val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-                if (night == Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
-            }
-        }
-    }
-
     private fun httpGet(address: String, timeoutMs: Int): ByteArray {
         val connection = URL(address).openConnection() as HttpURLConnection
         connection.connectTimeout = timeoutMs
@@ -67,7 +55,7 @@ object WallpaperUpdater {
         val prefs = Prefs(app)
         try {
             val (width, height) = screenSize(app)
-            val theme = resolveTheme(app, prefs)
+            val theme = "light" // Life in Bloom 2027 is light-theme only: no system theme detection
             val base = prefs.baseUrl.trimEnd('/')
 
             // 1. tiny request: which calendar day is it (India time)?

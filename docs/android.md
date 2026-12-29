@@ -6,7 +6,7 @@ Two options. Pick **one**.
 |---|---|---|
 | Effort | ~5 minutes in the MacroDroid app | Build once in Android Studio (~15 min), or ask a friend to build the APK |
 | Screen size | you type it | detected automatically |
-| Theme / home vs lock choice | edit the address | buttons inside the app |
+| Home vs lock choice | choose it in the Set Wallpaper action | buttons inside the app |
 | Downloads | ~3 times a day | only when the day changed |
 | Extra app needed | MacroDroid (free) | no |
 

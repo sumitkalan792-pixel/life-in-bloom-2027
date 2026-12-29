@@ -51,13 +51,13 @@ OUT
   const plist = fs.readFileSync(path.join(agents, 'com.lifeinbloom.wallpaper.plist'), 'utf8');
   for (const k of ['RunAtLoad', 'StartInterval', 'StartCalendarInterval', 'lifeinbloom-update.sh']) assert.ok(plist.includes(k), k);
   let pics = fs.readdirSync(path.join(appDir, 'wallpapers')).filter((f) => f.endsWith('.jpg'));
-  assert.equal(pics.length, 1); assert.match(pics[0], /3024x1964-dark/); // main display, real pixels, dark theme from `defaults`
+  assert.equal(pics.length, 1); assert.match(pics[0], /3024x1964-light/); // main display, real pixels; always light even though the stubbed `defaults` says Dark Mode
   assert.deepEqual(jpegSize(path.join(appDir, 'wallpapers', pics[0])), [3024, 1964]);
   const upd = path.join(appDir, 'lifeinbloom-update.sh');
   r = await run('bash', [upd], { env: { ...env, LIB_VERBOSE: '1' } }); assert.match(r.stdout, /Already up to date/);
-  fs.writeFileSync(path.join(appDir, 'config'), `BASE_URL=${base}\nTHEME=light\n`);
-  r = await run('bash', [upd], { env: { ...env, LIB_WIDTH: '2880', LIB_HEIGHT: '1800', LIB_VERBOSE: '1' } }); assert.equal(r.code, 0, r.stdout + r.stderr); assert.match(r.stdout, /2880x1800, light/);
-  fs.writeFileSync(path.join(appDir, 'config'), 'BASE_URL=http://localhost:1\nTHEME=light\n');
+  fs.writeFileSync(path.join(appDir, 'config'), `BASE_URL=${base}\nTHEME=dark\n`); // an old THEME line must be ignored
+  r = await run('bash', [upd], { env: { ...env, LIB_WIDTH: '2880', LIB_HEIGHT: '1800', LIB_VERBOSE: '1' } }); assert.equal(r.code, 0, r.stdout + r.stderr); assert.match(r.stdout, /2880x1800, light/); assert.ok(!/dark/.test(r.stdout));
+  fs.writeFileSync(path.join(appDir, 'config'), 'BASE_URL=http://localhost:1\n');
   r = await run('bash', [upd], { env: { ...env, LIB_WIDTH: '1440', LIB_HEIGHT: '900', LIB_VERBOSE: '1' } }); assert.equal(r.code, 1); assert.match(r.stdout, /could not reach/);
   assert.ok(fs.readdirSync(path.join(appDir, 'wallpapers')).filter((f) => f.endsWith('.jpg')).length >= 2); // old wallpaper kept when offline
   r = await run('bash', [path.join(ROOT, 'clients/macos/uninstall.sh')], { env }); assert.equal(r.code, 0);
@@ -72,16 +72,17 @@ test('Windows: PowerShell scripts have no syntax errors', { skip: !PWSH }, async
 });
 test('Windows: updater downloads the right size, skips when current, re-downloads on a size change', { skip: !PWSH }, async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lib-win-'));
-  fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify({ baseUrl: `http://localhost:${port}`, theme: 'auto' }));
+  fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify({ baseUrl: `http://localhost:${port}`, theme: 'dark' }));
   const script = path.join(ROOT, 'clients/windows/LifeInBloom-Update.ps1');
   const env = { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1', LIB_ROOT: tmp, LIB_NO_APPLY: '1', LIB_WIDTH: '1920', LIB_HEIGHT: '1080' };
-  let r = await run(PWSH, ['-NoProfile', '-File', script, '-Interactive'], { env }); assert.equal(r.code, 0, r.stdout + r.stderr); assert.match(r.stdout, /1920 x 1080/);
+  let r = await run(PWSH, ['-NoProfile', '-File', script, '-Interactive'], { env }); assert.equal(r.code, 0, r.stdout + r.stderr); assert.match(r.stdout, /1920 x 1080, light/);
+  assert.ok(!/dark/.test(r.stdout));
   let pics = fs.readdirSync(path.join(tmp, 'wallpapers')).filter((f) => f.endsWith('.jpg')); assert.equal(pics.length, 1);
   assert.deepEqual(jpegSize(path.join(tmp, 'wallpapers', pics[0])), [1920, 1080]);
   r = await run(PWSH, ['-NoProfile', '-File', script, '-Interactive'], { env }); assert.match(r.stdout, /Already up to date/);
   r = await run(PWSH, ['-NoProfile', '-File', script, '-Interactive'], { env: { ...env, LIB_WIDTH: '2560', LIB_HEIGHT: '1440' } }); assert.match(r.stdout, /2560 x 1440/);
   assert.equal(fs.readdirSync(path.join(tmp, 'wallpapers')).filter((f) => f.endsWith('.jpg')).length, 2);
-  fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify({ baseUrl: 'http://localhost:1', theme: 'dark' }));
+  fs.writeFileSync(path.join(tmp, 'config.json'), JSON.stringify({ baseUrl: 'http://localhost:1' }));
   r = await run(PWSH, ['-NoProfile', '-File', script], { env: { ...env, LIB_WIDTH: '1280', LIB_HEIGHT: '720' } }); assert.equal(r.code, 1); assert.match(fs.readFileSync(path.join(tmp, 'update.log'), 'utf8'), /ERROR/);
 });
 test('Windows/macOS/Android packages contain every file the guides mention', () => {

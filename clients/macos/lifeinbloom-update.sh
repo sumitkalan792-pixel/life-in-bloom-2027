@@ -6,7 +6,7 @@
 #  3. stops if today's wallpaper is already set
 #  4. otherwise downloads the right picture and sets it as your desktop picture
 # Needs only tools that ship with macOS: bash, curl, awk, sed, osascript, system_profiler.
-# Settings the user can change are in:  ~/Library/Application Support/LifeInBloom/config
+# The only setting is the website address, in:  ~/Library/Application Support/LifeInBloom/config
 # (LIB_* environment variables exist only for the automated tests.)
 
 APP_DIR="${LIB_ROOT:-$HOME/Library/Application Support/LifeInBloom}"
@@ -26,10 +26,8 @@ if [ -f "$LOG" ] && [ "$(wc -c < "$LOG")" -gt 200000 ]; then : > "$LOG"; fi
 
 # ---- settings ----
 BASE_URL="https://life-in-bloom-2027.vercel.app"
-THEME="auto"
 if [ -f "$CONFIG" ]; then
   v=$(sed -n 's/^BASE_URL=//p' "$CONFIG" | head -n 1); [ -n "$v" ] && BASE_URL="$v"
-  v=$(sed -n 's/^THEME=//p' "$CONFIG" | head -n 1);    [ -n "$v" ] && THEME="$v"
 fi
 BASE_URL="${BASE_URL%/}"
 
@@ -57,18 +55,13 @@ detect_size() {
   echo "$size"
 }
 
-theme_name() {
-  case "$THEME" in light|dark) echo "$THEME"; return;; esac
-  if [ "$(defaults read -g AppleInterfaceStyle 2>/dev/null)" = "Dark" ]; then echo dark; else echo light; fi
-}
-
 CURL="curl --silent --show-error --fail --connect-timeout 20 --max-time 120 --retry 4 --retry-delay 15 --retry-connrefused"
 if [ -n "${LIB_FAST:-}" ]; then CURL="curl --silent --show-error --fail --connect-timeout 5 --max-time 60 --retry 2 --retry-delay 1"; fi
 
 read -r WIDTH HEIGHT <<EOF2
 $(detect_size)
 EOF2
-THEME_USED=$(theme_name)
+THEME_USED=light   # Life in Bloom 2027 is light-theme only: no system theme detection
 
 STATUS=$($CURL "$BASE_URL/api/status" 2>&1) || { log "ERROR: could not reach $BASE_URL ($STATUS)"; exit 1; }
 TODAY=$(printf '%s' "$STATUS" | sed -n 's/.*"date":"\([0-9-]*\)".*/\1/p')

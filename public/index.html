@@ -13,7 +13,6 @@
 <h1>LIFE IN BLOOM · 2027</h1>
 <p>
   <select id="platform"><option value="ios">iPhone</option><option value="android">Android</option><option value="windows">Windows</option><option value="macos">Mac</option></select>
-  <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
   <input type="date" id="d" min="2026-12-01" max="2028-01-31" title="Leave empty for today">
 </p>
 <p>Screen size (pixels): <input type="number" id="w" min="320" max="7680" placeholder="width"> × <input type="number" id="h" min="320" max="7680" placeholder="height"> <button id="go">Show</button></p>
@@ -26,13 +25,11 @@
   function load(){
     var q=['platform='+$('platform').value];
     if($('w').value&&$('h').value){q.push('width='+$('w').value,'height='+$('h').value);}
-    q.push('theme='+$('theme').value);
     if($('d').value)q.push('date='+$('d').value);
     var u='/api/wallpaper?'+q.join('&');
     $('addr').textContent=location.origin+u;
     $('img').src=u+'&t='+Date.now();
   }
   $('go').addEventListener('click',load);
-  $('theme').addEventListener('change',load);
   $('w').value=1179;$('h').value=2556;load();
 </script></body></html>

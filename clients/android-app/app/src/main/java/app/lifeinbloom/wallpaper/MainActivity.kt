@@ -25,7 +25,7 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
-/** One simple screen: preview, "Refresh now", theme, where to apply, and battery help. */
+/** One simple screen: preview, "Refresh now", where to apply, and battery help. */
 class MainActivity : Activity() {
 
     private lateinit var prefs: Prefs
@@ -91,13 +91,6 @@ class MainActivity : Activity() {
         refreshButton.text = "Refresh now"
         refreshButton.setOnClickListener { runUpdate(true) }
         root.addView(refreshButton)
-
-        root.addView(label("Theme", 16f, true))
-        val themeGroup = RadioGroup(this)
-        radio(themeGroup, "Follow my phone (light / dark)", "system", prefs.theme == "system") { prefs.theme = it; runUpdate(true) }
-        radio(themeGroup, "Light (ivory paper)", "light", prefs.theme == "light") { prefs.theme = it; runUpdate(true) }
-        radio(themeGroup, "Dark (night garden)", "dark", prefs.theme == "dark") { prefs.theme = it; runUpdate(true) }
-        root.addView(themeGroup)
 
         root.addView(label("Apply to", 16f, true))
         val targetGroup = RadioGroup(this)

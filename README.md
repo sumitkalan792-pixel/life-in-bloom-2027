@@ -1,7 +1,7 @@
 # Life in Bloom — 2027 🌸  (iOS · Android · Windows · macOS)
 
 A wallpaper that **grows one new flower every day of 2027** — 365 plants, one per day, in India time (Asia/Kolkata).
-Light (ivory paper) and dark (night garden) themes, with a dedicated portrait layout for phones/tablets and a landscape layout for desktops.
+One design — the light ivory-paper garden — with a dedicated portrait layout for phones/tablets and a landscape layout for desktops. **This is the final release candidate for real-device testing; it is light-theme only on every platform** (no theme detection, no theme settings; the dark drawing code is kept inside the project for a future release).
 
 Everything is drawn by a small free web service on Vercel. Your devices just download today's picture made for their exact screen.
 
@@ -16,17 +16,17 @@ Everything is drawn by a small free web service on Vercel. Your devices just dow
 
 Website set-up or update: [docs/deploy.md](docs/deploy.md) · Wallpaper address options: [docs/api.md](docs/api.md)
 
-Live site: https://life-in-bloom-2027.vercel.app/ (preview page with size, theme and date pickers)
+Live site: https://life-in-bloom-2027.vercel.app/ (preview page with size and date pickers)
 
 ## What's in the box
 ```
 api/            wallpaper.js (the picture) · status.js (tiny "which day is it" JSON)
-lib/            dates (India-time calendar) · layout/engine (portrait + landscape, themes) · flowers (12 monthly botanicals) · params (validation)
+lib/            dates (India-time calendar) · layout/engine (portrait + landscape) · flowers (12 monthly botanicals) · params (validation)
 assets/         fonts (Cormorant Garamond, OFL) · background.png (original iPhone paper) · sprites/ (corner foliage, leaf shadows, paper textures)
 public/         preview page
 clients/        windows · macos · android-app (Android Studio project) · android-macrodroid
 docs/           one guide per platform + deploy + API
-samples/        sample wallpapers (original iPhone five + every aspect ratio, light and dark)
+samples/        sample wallpapers (original iPhone five + every aspect ratio, all light)
 test/           automated tests (npm test)
 scripts/        rebuild helpers (background, sprites, samples) and a local dev server
 ```
@@ -37,7 +37,7 @@ Ivory plaster-paper texture, soft sunlight and leaf shadows, olive Cormorant Gar
 ## Run the tests / preview locally (optional, needs Node 22)
 ```
 npm install
-npm test          # 64 automated checks (calendar, layouts, images, API, macOS/Windows scripts)
+npm test          # automated checks (calendar, layouts, images, API, macOS/Windows scripts)
 npm run dev       # http://localhost:3000 preview
 npm run samples   # re-creates /samples
 ```
