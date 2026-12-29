@@ -1,0 +1,127 @@
+name: Android Bloom Check
+'on':
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bloom-check.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+      - name: Prepare temporary lock screen test
+        working-directory: clients/android-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          def edit(path, old, new):
+              p=Path(path)
+              s=p.read_text()
+              assert s.count(old)==1, path
+              p.write_text(s.replace(old,new))
+          edit('app/build.gradle.kts','applicationId = "app.lifeinbloom.wallpaper"', 'applicationId = "app.lifeinbloom.wallpaper.bloomcheck"')
+          edit('app/src/main/res/values/strings.xml','Life in Bloom','Bloom Check')
+          root='app/src/main/java/app/lifeinbloom/wallpaper/'
+          u=root+'WallpaperUpdater.kt'
+          edit(u,'force: Boolean): Outcome','force: Boolean, demo: Boolean = false): Outcome')
+          edit(u,'&format=jpg"', '&format=jpg" + if (demo) "&date=2027-07-01" else ""')
+          edit(u,'manager.setBitmap(bitmap, null, true, flags)','if (manager.setBitmap(bitmap, null, true, flags) == 0) throw IOException("Wallpaper change failed.")')
+          Path(root+'MainActivity.kt').write_text("""package app.lifeinbloom.wallpaper
+
+          import android.app.Activity
+          import android.os.Bundle
+          import android.widget.*
+          import androidx.work.*
+          import java.util.concurrent.TimeUnit
+
+          class MainActivity : Activity() {
+              override fun onCreate(state: Bundle?) {
+                  super.onCreate(state)
+                  val wm = WorkManager.getInstance(this)
+                  val root = LinearLayout(this)
+                  root.orientation = LinearLayout.VERTICAL
+                  root.setPadding(48,160,48,80)
+                  root.addView(TextView(this).apply {
+                      textSize = 23f
+                      text = "Bloom Check"
+                  })
+                  root.addView(TextView(this).apply {
+                      textSize = 17f
+                      text = "Lock screen only. Start, then lock your phone. July flowers should appear after about 2 minutes. Today's garden returns about 3 minutes later. Android can delay either step. Keep internet on."
+                  })
+                  fun job(demo: Boolean, minutes: Long) = OneTimeWorkRequestBuilder<UpdateWorker>()
+                      .setInputData(workDataOf("demo" to demo))
+                      .setInitialDelay(minutes, TimeUnit.MINUTES)
+                      .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                      .build()
+                  val status = TextView(this)
+                  val prefs = getSharedPreferences("check", MODE_PRIVATE)
+                  fun show() { status.text = prefs.getString("report", "Ready") }
+                  root.addView(Button(this).apply {
+                      text = "Start lock screen test"
+                      setOnClickListener {
+                          prefs.edit().putString("report", "Test queued. Lock the phone now.").apply()
+                          wm.beginUniqueWork("check", ExistingWorkPolicy.REPLACE, job(true, 2)).then(job(false, 3)).enqueue()
+                          show()
+                      }
+                  })
+                  root.addView(Button(this).apply {
+                      text = "Cancel and restore today"
+                      setOnClickListener {
+                          wm.enqueueUniqueWork("check", ExistingWorkPolicy.REPLACE, job(false, 0))
+                          status.text = "Restore requested. Reopen to check."
+                      }
+                  })
+                  root.addView(status)
+                  setContentView(ScrollView(this).apply { addView(root) })
+                  show()
+              }
+          }
+          """)
+          Path(root+'UpdateWorker.kt').write_text("""package app.lifeinbloom.wallpaper
+          import android.content.Context
+          import androidx.work.Worker
+          import androidx.work.WorkerParameters
+          class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+              override fun doWork(): Result {
+                  val demo = inputData.getBoolean("demo", false)
+                  Prefs(applicationContext).target = "lock"
+                  val out = WallpaperUpdater.update(applicationContext, force = true, demo = demo)
+                  val log = applicationContext.getSharedPreferences("check", Context.MODE_PRIVATE)
+                  val msg = if (!out.ok) out.message else if (demo) "July applied" else "Today restored"
+                  log.edit().putString("report", log.getString("report","").orEmpty().takeLast(400) + "\\n" + java.time.LocalTime.now().withNano(0) + " " + msg).commit()
+                  return if (out.ok) Result.success() else if (runAttemptCount < 2) Result.retry() else Result.failure()
+              }
+          }
+          """)
+          PY
+      - name: Build test APK
+        working-directory: clients/android-app
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
+            manager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            [[ -x "$manager" ]] || { echo "::error::Android command-line tools missing in $ANDROID_HOME"; exit 1; }
+            "$manager" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;34.0.0"
+          fi
+          gradle --no-daemon :app:assembleDebug --stacktrace
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bloom-Check
+          path: clients/android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
