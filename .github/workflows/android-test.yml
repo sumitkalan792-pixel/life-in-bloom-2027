@@ -1,0 +1,62 @@
+name: Android test APK
+'on':
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-test.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+      - name: Prepare isolated beta and require a screen choice
+        working-directory: clients/android-app
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          def edit(path, old, new):
+              p = Path(path)
+              s = p.read_text()
+              if s.count(old) != 1:
+                  raise SystemExit("Unexpected source in " + path + ". Check the light-only project version.")
+              p.write_text(s.replace(old, new))
+          edit('app/build.gradle.kts','applicationId = "app.lifeinbloom.wallpaper"', 'applicationId = "app.lifeinbloom.wallpaper.beta"')
+          root = 'app/src/main/java/app/lifeinbloom/wallpaper/'
+          main = root + 'MainActivity.kt'
+          edit(root+'Prefs.kt','getString("target", "both")','getString("target", "")')
+          edit(main,'refreshButton.text = "Refresh now"', 'refreshButton.text = "Refresh now"\n        refreshButton.isEnabled = prefs.target.isNotBlank()')
+          edit(main,'Scheduler.schedule(this)', '''if (prefs.target.isBlank()) {
+                      statusText.text = "Choose a screen below to apply the wallpaper and start daily updates."
+                      return
+                  }
+                  Scheduler.schedule(this)''')
+          edit(main,'private fun runUpdate(force: Boolean) {','''private fun runUpdate(force: Boolean) {
+                  if (prefs.target.isBlank()) return
+                  if (force) Scheduler.schedule(this)''')
+          edit(root+'WallpaperUpdater.kt','manager.setBitmap(bitmap, null, true, flags)','if (manager.setBitmap(bitmap, null, true, flags) == 0) throw IOException("Wallpaper change failed.")')
+          edit(root+'WallpaperUpdater.kt','fun update(context:', '@Synchronized fun update(context:')
+          PY
+      - name: Build test APK
+        working-directory: clients/android-app
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          gradle --no-daemon :app:assembleDebug --stacktrace
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LifeInBloom-Android-Test
+          path: clients/android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
