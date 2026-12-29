@@ -51,7 +51,13 @@ jobs:
       - name: Build test APK
         working-directory: clients/android-app
         run: |
-          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/34.0.0/apksigner" ]]; then
+            manager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+            [[ -x "$manager" ]] || { echo "::error::Android command-line tools missing in $ANDROID_HOME"; exit 1; }
+            "$manager" --sdk_root="$ANDROID_HOME" "platforms;android-35" "build-tools;34.0.0"
+          fi
           gradle --no-daemon :app:assembleDebug --stacktrace
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
