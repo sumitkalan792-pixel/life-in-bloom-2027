@@ -3,8 +3,7 @@
   Double-click Install.bat (it runs this file).
 #>
 param(
-  [string]$BaseUrl = 'https://life-in-bloom-2027.vercel.app',
-  [ValidateSet('auto', 'light', 'dark')][string]$Theme = 'auto'
+  [string]$BaseUrl = 'https://life-in-bloom-2027.vercel.app'
 )
 $ErrorActionPreference = 'Stop'
 $TaskName = 'LifeInBloomWallpaper'
@@ -28,7 +27,7 @@ try {
   New-Item -ItemType Directory -Force -Path $Root | Out-Null
   Copy-Item -Path (Join-Path $Here 'LifeInBloom-Update.ps1') -Destination $Root -Force
   Copy-Item -Path (Join-Path $Here 'Uninstall-LifeInBloom.ps1') -Destination $Root -Force
-  @{ baseUrl = $base; theme = $Theme } | ConvertTo-Json | Set-Content -Path (Join-Path $Root 'config.json') -Encoding UTF8
+  @{ baseUrl = $base } | ConvertTo-Json | Set-Content -Path (Join-Path $Root 'config.json') -Encoding UTF8
 
   # remember the current wallpaper so Uninstall can put it back
   $restorePath = Join-Path $Root 'restore.json'
@@ -45,15 +44,18 @@ try {
   $taskOk = $true
   try {
     $action   = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $taskArgs
-    $daily    = New-ScheduledTaskTrigger -Daily -At '00:05'
-    # also re-check every 4 hours, so a missed midnight is fixed soon after the PC wakes up
-    $repeat   = New-ScheduledTaskTrigger -Once -At '00:05' -RepetitionInterval (New-TimeSpan -Hours 4) -RepetitionDuration (New-TimeSpan -Days 1)
-    $daily.Repetition = $repeat.Repetition
-    $logon    = New-ScheduledTaskTrigger -AtLogOn -User $user
+    # Six explicit daily triggers avoid repetition-property compatibility issues.
+    $daily = @(0, 4, 8, 12, 16, 20 | ForEach-Object {
+      New-ScheduledTaskTrigger -Daily -At ([datetime]::Today.AddHours($_).AddMinutes(5))
+    })
+    $logon = New-ScheduledTaskTrigger -AtLogOn -User $user
     $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RunOnlyIfNetworkAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Hidden -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-    $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal -Description 'Life in Bloom 2027: updates the desktop wallpaper every day.'
+    $task = New-ScheduledTask -Action $action -Trigger ($daily + @($logon)) -Settings $settings -Principal $principal -Description 'Life in Bloom 2027: updates the desktop wallpaper every day.'
     Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force | Out-Null
+    $registered = Get-ScheduledTask -TaskName $TaskName
+    if (@($registered.Triggers).Count -ne 7) { throw 'Expected seven registered triggers.' }
+    Write-Host '        Verified: six daily triggers and one sign-in trigger.' -ForegroundColor Green
   } catch {
     $taskOk = $false
     Write-Host "        Task Scheduler could not be used ($($_.Exception.Message))." -ForegroundColor Yellow
@@ -70,7 +72,7 @@ try {
 
   Write-Host '  [5/5] Done.' -ForegroundColor DarkGreen
   Write-Host ''
-  if ($taskOk) { Write-Host '  Your wallpaper now updates itself every night just after midnight, and when you sign in.' }
+  if ($taskOk) { Write-Host '  Your wallpaper now updates itself every four hours, starting at 00:05, and when you sign in.' }
   Write-Host "  Log file: $Root\update.log"
   Write-Host '  To remove everything later: double-click Uninstall.bat'
 } catch {
