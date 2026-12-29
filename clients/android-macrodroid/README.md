@@ -7,7 +7,7 @@
 * Your screen size in pixels, e.g. `1080 × 2400`. Find it: Settings → About phone (some brands list "Resolution"), or search the web for "*your phone model* screen resolution". Common ones: 1080×2400, 1080×2340, 1440×3120, 1344×2992. If unsure use your phone's aspect ratio (a wrong size only changes sharpness slightly, a wrong *shape* changes cropping).
 
 ## Your picture address
-Replace the numbers (and `light` with `dark` if you like):
+Replace the two size numbers with your own screen size (leave `theme=light` as it is — this release has the light design only):
 
 ```
 https://life-in-bloom-2027.vercel.app/api/wallpaper?platform=android&width=1080&height=2400&theme=light&format=jpg
@@ -31,5 +31,4 @@ Settings → Apps → MacroDroid → Battery → **Unrestricted**, and allow Aut
 
 ## Limits of this option
 * It always downloads when triggered (about 3 times a day, each a ~2 second job for the server). The native app (Option 2) first asks a tiny "which day is it" question and downloads only when needed.
-* No theme picker inside MacroDroid: change `theme=light` to `theme=dark` in the address.
 * Screen size is typed in by you, not detected.

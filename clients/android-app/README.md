@@ -2,7 +2,7 @@
 
 A very small native app (Kotlin, no Compose, no ads, no analytics). Features:
 * Detects your screen size automatically and downloads the matching wallpaper.
-* **Refresh now** button, **theme** choice (follow phone / light / dark), **apply to** home / lock / both.
+* **Refresh now** button and **apply to** home / lock / both. The wallpaper is always the light (ivory paper) design — no theme detection or theme setting.
 * Updates itself daily: Android **WorkManager** runs a job just after midnight India time (re-armed after every run) plus a safety-net job every ~6 hours. Each run first asks `/api/status` (tiny) and only downloads when the day, size or settings changed.
 * Opening the app also catches up if an update was missed (older than 20 h).
 * **Battery help:** shows brand-specific advice (Samsung, Xiaomi/Redmi/POCO, OnePlus/OPPO/realme, Huawei/Honor, vivo, Pixel), a button to Android's battery-optimisation settings, a link to dontkillmyapp.com, and a red warning if nothing worked for more than 36 h.

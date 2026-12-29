@@ -24,7 +24,9 @@ Agent `com.lifeinbloom.wallpaper` (file `~/Library/LaunchAgents/com.lifeinbloom.
 Files: `~/Library/Application Support/LifeInBloom/` (config, state, 3 newest pictures, `update.log`).
 
 ## Change settings
-Edit `~/Library/Application Support/LifeInBloom/config` (plain text): `THEME=auto` (follows Dark Mode) or `light` / `dark`, and `BASE_URL=` for your own website address.
+The only setting is your own website address: edit `~/Library/Application Support/LifeInBloom/config` (plain text) and change `BASE_URL=`. The wallpaper is always the light design, whatever your Mac's Dark Mode setting is.
+
+**Upgrading from an earlier test version:** just run `install.sh` again. An old `THEME=` line in the config file is ignored.
 
 ## Uninstall
 Run **uninstall.sh** (or double-click **Uninstall.command**) the same way. It removes the agent and the folder and puts your previous wallpaper back (if it can be found).

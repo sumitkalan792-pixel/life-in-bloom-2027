@@ -22,10 +22,10 @@ test('platform defaults: ios, android, windows, macos', async () => {
   }
 });
 test('custom width, height, theme and format', async () => {
-  const r = await get('platform=windows&width=1366&height=768&theme=dark&format=jpg&date=2027-02-14');
+  const r = await get('platform=windows&width=1366&height=768&theme=light&format=jpg&date=2027-02-14');
   assert.equal(r.status, 200); assert.equal(r.headers['content-type'], 'image/jpeg'); assert.equal(r.body[0], 0xff);
   const img = decodeImage(r.body); assert.equal(img.width, 1366); assert.equal(img.height, 768);
-  assert.equal(r.headers['x-theme'], 'dark'); assert.equal(r.headers['x-days-bloomed'], '45'); assert.equal(r.headers['x-calendar-date'], '2027-02-14');
+  assert.equal(r.headers['x-theme'], 'light'); assert.equal(r.headers['x-days-bloomed'], '45'); assert.equal(r.headers['x-calendar-date'], '2027-02-14');
 });
 test('responses are never cached', async () => {
   for (const q of ['', 'platform=android&date=2027-01-01']) {
@@ -34,7 +34,7 @@ test('responses are never cached', async () => {
   const s = await callApi(status, '/api/status'); assert.match(s.headers['cache-control'], /no-store/);
 });
 test('invalid requests are refused with 400 and a helpful message (no drawing is done)', async () => {
-  for (const q of ['platform=xbox', 'width=1920', 'width=99999&height=1080', 'width=50&height=50', 'width=10000&height=100', 'theme=blue', 'format=bmp', 'width=3840&height=2160&format=png', 'platform=windows&date=2027-02-30', 'date=hello']) {
+  for (const q of ['platform=xbox', 'width=1920', 'width=99999&height=1080', 'width=50&height=50', 'width=10000&height=100', 'theme=blue', 'theme=dark', 'platform=windows&theme=dark', 'format=bmp', 'width=3840&height=2160&format=png', 'platform=windows&date=2027-02-30', 'date=hello']) {
     const t = Date.now(); const r = await get(q);
     assert.equal(r.status, 400, q); assert.match(r.headers['content-type'], /text\/plain/); assert.ok(String(r.body).length > 10); assert.ok(Date.now() - t < 500, 'refused slowly: ' + q);
   }

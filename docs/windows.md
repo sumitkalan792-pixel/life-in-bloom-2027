@@ -10,8 +10,9 @@
 4. If a blue box says **"Windows protected your PC"** (SmartScreen), click **More info → Run anyway**. This appears for any script that was downloaded from the internet; only continue if you got the package from your own copy of this project.
 5. A black window shows 5 steps. When it says **Done**, your desktop shows today's wallpaper. Press any key to close.
 
-Optional: choose the theme or your own website address by running in PowerShell:
-`.\Install-LifeInBloom.ps1 -Theme dark` (auto = follows Windows light/dark mode, the default) or `-BaseUrl https://your-address.vercel.app`.
+Optional: to use your own website address, run in PowerShell: `.\Install-LifeInBloom.ps1 -BaseUrl https://your-address.vercel.app`.
+
+**Upgrading from an earlier test version:** just run `Install.bat` again. An old theme setting in `config.json` is ignored.
 
 ## How it stays up to date
 Task Scheduler task **LifeInBloomWallpaper** (current user only):
@@ -30,7 +31,7 @@ Double-click **`Uninstall.bat`** (from the extracted folder). It removes the tas
 
 ## Things to know
 * **Screen detection:** uses the *primary* monitor's real pixel size, also on scaled (125 %/150 %) screens. On several monitors the same picture is applied to all of them with *Fill*.
-* **Light/dark:** with theme *auto* it follows *Settings → Personalization → Colors → Choose your mode*.
+* **Always light:** the wallpaper is the light (ivory paper) design, whatever Windows' light/dark mode is.
 * **Company or school PCs** may block Task Scheduler or wallpaper changes by policy. Then the installer falls back to a Startup-folder shortcut (updates at sign-in), or the change is refused.
 * If *Settings → Personalization → Background* is set to *Slideshow* or *Windows spotlight*, the script switches it to a picture.
 * **Taskbar:** the wallpaper keeps ~9 % free at the bottom and wide empty margins on both sides for icons.

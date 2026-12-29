@@ -1,6 +1,6 @@
 {
   "name": "life-in-bloom-2027",
-  "version": "1.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Dynamic iOS wallpaper generator: one flower blooms every day of 2027.",
   "private": true,
   "license": "MIT",

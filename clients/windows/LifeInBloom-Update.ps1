@@ -41,12 +41,11 @@ try {
 } catch { }
 
 # ---- settings ----
-$cfg = @{ baseUrl = 'https://life-in-bloom-2027.vercel.app'; theme = 'auto' }
+$cfg = @{ baseUrl = 'https://life-in-bloom-2027.vercel.app' }
 if (Test-Path $ConfigPath) {
   try {
     $j = Get-Content $ConfigPath -Raw | ConvertFrom-Json
     if ($j.baseUrl) { $cfg.baseUrl = [string]$j.baseUrl }
-    if ($j.theme)   { $cfg.theme   = [string]$j.theme }
   } catch { Write-Log "Could not read config.json, using defaults. $($_.Exception.Message)" }
 }
 $base = $cfg.baseUrl.TrimEnd('/')
@@ -80,17 +79,6 @@ function Get-ScreenSize {
   return @($w, $h)
 }
 
-function Get-ThemeName {
-  if ($cfg.theme -eq 'light' -or $cfg.theme -eq 'dark') { return $cfg.theme }
-  try {
-    $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
-    $v = (Get-ItemProperty -Path $key -ErrorAction Stop).SystemUsesLightTheme
-    if ($null -eq $v) { $v = (Get-ItemProperty -Path $key -ErrorAction Stop).AppsUseLightTheme }
-    if ($v -eq 0) { return 'dark' }
-  } catch { }
-  return 'light'
-}
-
 function Invoke-WithRetry([scriptblock]$Action, [string]$What) {
   # Right after login or wake-up the network may need a little time.
   $attempts = 6
@@ -106,7 +94,7 @@ function Invoke-WithRetry([scriptblock]$Action, [string]$What) {
 try {
   $size  = Get-ScreenSize
   $width = $size[0]; $height = $size[1]
-  $theme = Get-ThemeName
+  $theme = 'light'   # Life in Bloom 2027 is light-theme only: no system theme detection
 
   $statusJson = Invoke-WithRetry { (Invoke-WebRequest -Uri "$base/api/status" -UseBasicParsing -TimeoutSec 30).Content } 'Checking the date'
   $status = $statusJson | ConvertFrom-Json

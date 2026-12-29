@@ -1,10 +1,9 @@
 #!/bin/bash
 # Life in Bloom 2027 - macOS installer (Intel and Apple Silicon). No administrator password needed.
-# Usage:  bash install.sh [website-address] [auto|light|dark]
+# Usage:  bash install.sh [website-address]
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BASE_URL="${1:-https://life-in-bloom-2027.vercel.app}"
-THEME="${2:-auto}"
 LABEL="com.lifeinbloom.wallpaper"
 APP_DIR="${LIB_ROOT:-$HOME/Library/Application Support/LifeInBloom}"
 AGENTS="${LIB_AGENTS_DIR:-$HOME/Library/LaunchAgents}"
@@ -12,7 +11,6 @@ PLIST="$AGENTS/$LABEL.plist"
 
 say() { printf '%s\n' "$*"; }
 if [ "$(uname -s)" != "Darwin" ] && [ -z "${LIB_SKIP_OS_CHECK:-}" ]; then say "This installer is for macOS only."; exit 1; fi
-case "$THEME" in auto|light|dark) ;; *) say "Theme must be auto, light or dark."; exit 1;; esac
 
 say ""
 say "  Life in Bloom 2027 - installing for $(whoami) on $(uname -m) ($(uname -m | sed 's/arm64/Apple Silicon/; s/x86_64/Intel/'))"
@@ -27,7 +25,7 @@ mkdir -p "$APP_DIR" "$AGENTS"
 cp "$HERE/lifeinbloom-update.sh" "$APP_DIR/lifeinbloom-update.sh"
 cp "$HERE/uninstall.sh" "$APP_DIR/uninstall.sh"
 chmod +x "$APP_DIR/lifeinbloom-update.sh" "$APP_DIR/uninstall.sh"
-printf 'BASE_URL=%s\nTHEME=%s\n' "${BASE_URL%/}" "$THEME" > "$APP_DIR/config"
+printf 'BASE_URL=%s\n' "${BASE_URL%/}" > "$APP_DIR/config"
 
 # remember the current wallpaper so uninstall can put it back
 if [ ! -f "$APP_DIR/previous-wallpaper" ] && [ -z "${LIB_NO_APPLY:-}" ]; then

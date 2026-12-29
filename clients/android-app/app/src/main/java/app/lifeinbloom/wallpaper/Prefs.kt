@@ -10,11 +10,6 @@ class Prefs(context: Context) {
         get() = sp.getString("baseUrl", DEFAULT_URL) ?: DEFAULT_URL
         set(value) { sp.edit().putString("baseUrl", value.trim().trimEnd('/')).apply() }
 
-    /** "system", "light" or "dark" */
-    var theme: String
-        get() = sp.getString("theme", "system") ?: "system"
-        set(value) { sp.edit().putString("theme", value).apply() }
-
     /** "both", "home" or "lock" */
     var target: String
         get() = sp.getString("target", "both") ?: "both"

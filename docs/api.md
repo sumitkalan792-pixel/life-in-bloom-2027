@@ -9,7 +9,7 @@ Returns a real picture (PNG or JPEG), never a web page.
 |---|---|---|---|
 | `platform` | `ios`, `android`, `windows`, `macos` (also `mac`, `win`, `iphone`) | none | Gives a sensible default size and, for Windows/macOS, keeps room for the taskbar / dock / menu bar |
 | `width`, `height` | whole pixels, 320 – 7680 each | platform default | Your screen. Give **both** or neither |
-| `theme` | `light`, `dark` | `light` | Ivory paper day garden, or deep olive night garden |
+| `theme` | `light` | `light` | This release has the light (ivory paper) design only. Leave it out, or use `theme=light`. Any other value is refused with a 400 message |
 | `format` | `auto`, `png`, `jpg` | `auto` | `auto` = PNG up to ~3.3 megapixels (phones), JPEG above that |
 | `date` | `YYYY-MM-DD` | today (India time) | For testing any day. Before 2027 = unbloomed garden, after 2027 = complete garden |
 
@@ -38,6 +38,6 @@ Tiny JSON used by the Windows, macOS and Android updaters to skip downloads when
 `{"date":"2027-04-01","phase":"during","bloomed":91,"remaining":274,"percentRemaining":75,"timezone":"Asia/Kolkata"}`. Optional `?date=`.
 
 ## Examples
-* Windows 1080p, dark: `/api/wallpaper?platform=windows&width=1920&height=1080&theme=dark&format=jpg`
+* Windows 1080p: `/api/wallpaper?platform=windows&width=1920&height=1080&format=jpg`
 * MacBook Air 13" (2560×1664): `/api/wallpaper?platform=macos&width=2560&height=1664&format=jpg`
 * Samsung S24 on 1 July 2027: `/api/wallpaper?platform=android&width=1080&height=2340&date=2027-07-01`

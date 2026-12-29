@@ -2,7 +2,7 @@
 
 **If you already installed the original shortcut, you do not have to change anything.** Its address `…/api/wallpaper` still returns exactly the same picture.
 
-## New: other iPhones, dark theme
+## Other iPhone models
 The original address makes a picture for iPhone 15 / 16 (1179 × 2556). For another model, add its screen size, for example:
 
 | iPhone | Add to the address |
@@ -14,7 +14,7 @@ The original address makes a picture for iPhone 15 / 16 (1179 × 2556). For anot
 | iPhone 12 / 13 / 14 | `?platform=ios&width=1170&height=2532` |
 | iPhone SE (3rd gen) | `?platform=ios&width=750&height=1334` |
 
-(Sizes are from Apple's published specifications as I know them; check your model's "Resolution" under Apple's Tech Specs if unsure.) For a dark wallpaper add `&theme=dark`. Pictures above ~3.3 megapixels arrive as JPEG automatically — Shortcuts handles that fine.
+(Sizes are from Apple's published specifications as I know them; check your model's "Resolution" under Apple's Tech Specs if unsure.). Pictures above ~3.3 megapixels arrive as JPEG automatically — Shortcuts handles that fine.
 
 ## Install (first time)
 1. Open **Shortcuts** → **+** → rename it `Life in Bloom`.
