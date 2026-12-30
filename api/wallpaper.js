@@ -22,6 +22,25 @@ const NO_CACHE = {
 };
 const ymd = (s) => `${s.date.year}-${String(s.date.month).padStart(2, '0')}-${String(s.date.day).padStart(2, '0')}`;
 
+// Cache only public daily images. A one-minute buffer accounts for response transit.
+function dailyHeaders(req, url, state, completedAt) {
+  if (url.searchParams.has('date') || req.headers?.authorization || req.headers?.range) return NO_CACHE;
+  const seen = new Set();
+  for (const key of url.searchParams.keys()) {
+    if (!['platform','width','height','theme','format'].includes(key) || seen.has(key)) return NO_CACHE;
+    seen.add(key);
+  }
+  const { year, month, day } = state.date;
+  // Midnight in India is 18:30 UTC on this same calendar date.
+  const expires = Date.UTC(year, month - 1, day, 18, 30);
+  const ttl = Math.floor((expires - completedAt) / 1000) - 60;
+  if (ttl <= 0) return NO_CACHE;
+  return {
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+    'Vercel-CDN-Cache-Control': 'public, max-age=' + ttl + ', must-revalidate',
+  };
+}
+
 module.exports = (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return send(res, 405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' }, 'Method not allowed. Use GET.');
@@ -29,7 +48,8 @@ module.exports = (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     const p = parseRequest(url.searchParams);
-    const state = getCalendarState(new Date(), p.date); // also validates the date
+    const now = new Date();
+    const state = getCalendarState(now, p.date); // also validates the date
     const info = {
       'X-Days-Bloomed': String(state.bloomed), 'X-Days-Left': String(state.remaining), 'X-Percent-Left': String(state.percentRemaining),
       'X-Calendar-Date': ymd(state), 'X-Layout-Size': `${p.outWidth}x${p.outHeight}`, 'X-Theme': p.theme,
@@ -40,19 +60,28 @@ module.exports = (req, res) => {
     }
     let out;
     if (p.legacy) {
-      const r = renderWallpaper(new Date(), p.date);
+      const r = renderWallpaper(now, p.date);
       out = { buffer: r.png, contentType: 'image/png' };
     } else {
-      out = renderCustom({ now: new Date(), date: p.date, platform: p.platform, outWidth: p.outWidth, outHeight: p.outHeight, theme: p.theme, format: p.format });
+      out = renderCustom({ now, date: p.date, platform: p.platform, outWidth: p.outWidth, outHeight: p.outHeight, theme: p.theme, format: p.format });
+    }
+    const finished = Date.now();
+    // Discard an image if the day changed while rendering it.
+    if (!p.date && ymd(getCalendarState(new Date(finished))) !== ymd(state)) {
+      if (!req.bloomRetried) {
+        req.bloomRetried = true;
+        return module.exports(req, res);
+      }
+      return send(res, 503, { ...NO_CACHE, 'Retry-After': '1' }, 'Please retry.');
     }
     const ext = out.contentType === 'image/jpeg' ? 'jpg' : 'png';
     send(res, 200, {
       'Content-Type': out.contentType, 'Content-Length': out.buffer.length,
-      'Content-Disposition': `inline; filename="life-in-bloom-2027.${ext}"`, ...NO_CACHE, ...info,
+      'Content-Disposition': `inline; filename="life-in-bloom-2027.${ext}"`, ...dailyHeaders(req, url, state, finished), ...info,
     }, out.buffer);
   } catch (err) {
     const bad = err && (err.code === 'BAD_DATE' || err.code === 'BAD_PARAM');
     send(res, bad ? 400 : 500, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
-      bad ? err.message : 'Could not create the wallpaper: ' + (err && err.message));
+      bad ? err.message : 'Could not create the wallpaper.');
   }
 };

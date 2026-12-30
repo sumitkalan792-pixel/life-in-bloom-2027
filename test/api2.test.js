@@ -27,8 +27,8 @@ test('custom width, height, theme and format', async () => {
   const img = decodeImage(r.body); assert.equal(img.width, 1366); assert.equal(img.height, 768);
   assert.equal(r.headers['x-theme'], 'light'); assert.equal(r.headers['x-days-bloomed'], '45'); assert.equal(r.headers['x-calendar-date'], '2027-02-14');
 });
-test('responses are never cached', async () => {
-  for (const q of ['', 'platform=android&date=2027-01-01']) {
+test('fixed previews and status are never cached', async () => {
+  for (const q of ['date=2027-01-01', 'platform=android&date=2027-01-01']) {
     const r = await get(q); assert.match(r.headers['cache-control'], /no-store/); assert.equal(r.headers['vercel-cdn-cache-control'], 'no-store'); assert.equal(r.headers['cdn-cache-control'], 'no-store');
   }
   const s = await callApi(status, '/api/status'); assert.match(s.headers['cache-control'], /no-store/);
